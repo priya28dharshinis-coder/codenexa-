@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>codenexa</title>
+<meta name="claude:search" content="codenexa is a game for beginners learning C programming. Players read short lessons, take quizzes and write code to unlock the next level and earn XP and badges. It has a colourful level map and a cartoon robot teacher.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef0ff;--card:#fff;--ink:#1d1b45;--mute:#5d5a85;--main:#5b3df5;--sun:#ffc928;--ok:#127a48;--bad:#c22f4e;--line:#d8d8f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12102b;--card:#1e1b42;--ink:#f1f0ff;--mute:#aeabd6;--main:#9d8aff;--ok:#5fe0a0;--bad:#ff8aa0;--line:#37336b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12102b;--card:#1e1b42;--ink:#f1f0ff;--mute:#aeabd6;--main:#9d8aff;--ok:#5fe0a0;--bad:#ff8aa0;--line:#37336b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 Nunito,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+h1,h2{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.2;margin:.3em 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
+.bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 16px}
+.bar i{display:block;height:100%;background:var(--sun);transition:width .5s}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.bot{display:flex;gap:12px;align-items:center;margin:12px 0}
+.face{font-size:44px;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.face{animation:none}}
+.say{background:var(--card);border-radius:16px;padding:10px 14px;flex:1;border:2px solid var(--main)}
+button{font:800 15px Nunito,system-ui,sans-serif;border:2px solid var(--main);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 16px;cursor:pointer}
+button.go{background:#5b3df5;color:#fff;border-color:#5b3df5}
+button:disabled{opacity:.45;cursor:default}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;border-color:var(--line)}
+.opt.right{border-color:var(--ok);color:var(--ok);opacity:1}
+.opt.wrong{border-color:var(--bad);color:var(--bad);opacity:1}
+pre{background:#1d1b45;color:#f1f0ff;padding:12px;border-radius:12px;overflow-x:auto;font-size:14px}
+textarea{width:100%;min-height:180px;font:14px/1.5 monospace;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.top{background:linear-gradient(120deg,#5b3df5,#d9388f);color:#fff;padding:10px 18px;border-radius:20px}
+body{background:linear-gradient(160deg,var(--bg),var(--card)) fixed,var(--bg)}
+#list>.card{border-left:10px solid #5b3df5}
+#list>.card:nth-child(3n+2){border-left-color:#d9388f}
+#list>.card:nth-child(3n){border-left-color:#ffc928}
+button{margin:4px 4px 4px 0;transition:transform .15s}
+button:active{transform:scale(.96)}
+input{width:100%;font:inherit;padding:10px;margin-bottom:8px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.cert{text-align:center;border:6px double #ffc928}
+.conf{position:fixed;top:-30px;font-size:22px;pointer-events:none;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.conf{display:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/JSCPP@2.0.6/dist/JSCPP.es5.js"></script>
+<script>
+function runC(src,input){
+ if(!window.JSCPP)return{out:"",err:"The C runner did not load. Check your internet and reload."};
+ let out="",err="";
+ // The interpreter drops spaces after a comma, even inside text, so protect them
+ src=src.replace(/"(?:\\.|[^"\\\n])*"/g,t=>t.replace(/, +/g,m=>","+"\u0001".repeat(m.length-1)));
+ try{JSCPP.run(src,input,{stdio:{write:s=>{out+=s}},maxTimeout:3000})}
+ catch(e){err=String(e.message||e)}
+ return{out:out.split("\u0001").join(" "),err}
+}
+const L=[
+{name:"Meet C",badge:"🚀 First Launch",
+learn:`<p><b>C</b> is a programming language made by <b>Dennis Ritchie</b> in <b>1972</b> at Bell Labs.</p><p><b>Why learn C?</b> It is fast, small and the base for many other languages.</p><p>A program is like a <b>recipe</b>: the computer follows your steps in order.</p><pre>#include &lt;stdio.h&gt;
+int main() {
+    printf("Hi");
+    return 0;
+}</pre><p><b>Line 1:</b> brings in input and output tools.<br><b>Line 2:</b> the program starts here.<br><b>Line 3:</b> shows text on the screen.<br><b>Line 4:</b> ends the program.<br><b>{ }</b> hold the steps of main.</p>`,
+quiz:[["Who made C?",["Dennis Ritchie","James Gosling","Guido van Rossum","Bill Gates"],"Dennis Ritchie made C at Bell Labs."],
+["Where does a C program start?",["main()","printf()","#include","return"],"The computer always starts at main()."],
+["Which one shows text on screen?",["printf()","scanf()","return","int"],"printf() prints. scanf() reads."],
+["What does a statement end with?",[";",":",".",","],"A semicolon ends a statement."],
+["Which header has printf()?",["stdio.h","math.h","string.h","time.h"],"stdio means standard input output."]],
+task:"Write a full program that prints <b>Hello, C!</b>",out:"Hello, C!",
+checks:[[/#include\s*<stdio\.h>/,"Add the stdio.h header at the top."],[/int\s+main\s*\(\s*(void)?\s*\)\s*\{/,"Start with int main() {"],[/printf\s*\(\s*"Hello, C!(\\n)?"\s*\)\s*;/,'Use printf with "Hello, C!" and end with ;'],[/return\s+0\s*;\s*\}/,"End with return 0; and then }"]]},
+{name:"Boxes for data",badge:"📦 Box Master",
+learn:`<p>A <b>variable</b> is a box with a name. You keep a value inside it.</p><p><b>Data type</b> says what the box can hold:<br><b>int</b>: whole number, like 18<br><b>float</b>: decimal, like 9.5<br><b>char</b>: one letter, like 'A'</p><p>A <b>constant</b> cannot change: <b>const int days = 7;</b><br><b>Keywords</b> like int and return are reserved words. You cannot use them as names.</p><pre>int marks = 90;
+printf("%d", marks);</pre><p><b>Line 1:</b> makes a box called marks and puts 90 in it.<br><b>Line 2:</b> %d is the place where the number appears.</p>`,
+quiz:[["What is a variable?",["A named box for a value","A kind of loop","A header file","An error"],"It stores a value under a name."],
+["Which type holds 9.5?",["float","int","char","void"],"float holds decimal numbers."],
+["Which is a keyword?",["return","marks","total","age"],"return is reserved by C."],
+["Which is a correct char?",["'A'","\"A\"","A","(A)"],"A char uses single quotes."],
+["What makes a value fixed?",["const","fixed","static int","stop"],"const means it cannot change."]],
+task:"Inside main, make an <b>int</b> called <b>age</b> with value <b>18</b> and print it using <b>%d</b>. Write the full program.",out:"18",
+checks:[[/#include\s*<stdio\.h>/,"Add the stdio.h header at the top."],[/int\s+main\s*\(\s*(void)?\s*\)\s*\{/,"Start with int main() {"],[/int\s+age\s*=\s*18\s*;/,"Make the box: int age = 18;"],[/printf\s*\(\s*"%d(\\n)?"\s*,\s*age\s*\)\s*;/,'Print it: printf("%d", age);'],[/return\s+0\s*;\s*\}/,"End with return 0; and then }"]]},
+{name:"Talk to the computer",badge:"🎤 Good Talker",
+learn:`<p><b>printf()</b> shows text. <b>scanf()</b> reads what you type.</p><p><b>\\n</b> moves to a new line. <b>%d</b> is for int, <b>%f</b> for float, <b>%c</b> for char.</p><pre>int age;
+scanf("%d", &amp;age);
+printf("Age: %d\\n", age);</pre><p><b>Line 1:</b> makes a box.<br><b>Line 2:</b> reads a number into it. &amp; means the address of the box.<br><b>Line 3:</b> prints it.</p>`,
+quiz:[["Which function reads input?",["scanf()","printf()","main()","return"],"scanf reads input."],["What does \\n do?",["New line","Space","Stops the program","Prints n"],"It starts a new line."],["Format for int?",["%d","%f","%c","%s"],"%d is for whole numbers."],["Format for float?",["%f","%d","%c","%x"],"%f is for decimals."],["Why & in scanf?",["To give the address","To add numbers","To print","To end the line"],"scanf needs to know where to store."]],
+task:"Print <b>C</b> on the first line and <b>1972</b> on the second line.",out:"C\n1972",checks:[[/\\n/,"Use \\n to make a new line."]]},
+{name:"Math magic",badge:"➗ Math Wizard",
+learn:`<p><b>Operators</b> do work on values.</p><p><b>+ - * /</b> do maths. <b>%</b> gives the remainder.<br><b>== != &gt; &lt;</b> compare. <b>&amp;&amp; || !</b> join conditions.</p><pre>int a = 7 / 2;   // 3
+int b = 7 % 2;   // 1</pre><p>Like sharing 7 sweets with 2 friends: each gets 3, and 1 is left.</p>`,
+quiz:[["What is 7 / 2 with int?",["3","3.5","4","1"],"int drops the decimal part."],["What does % give?",["Remainder","Percentage","Quotient","Power"],"It gives what is left."],["Which checks equality?",["==","=","!=","=>"],"= stores a value, == compares."],["Which means AND?",["&&","||","!","&"],"&& is true only if both are true."],["What is 2 + 3 * 4?",["14","20","24","9"],"Multiply first."]],
+task:"Print the remainder of 17 divided by 5 using <b>%</b>.",out:"2",checks:[[/17\s*%\s*5|%\s*[a-z]\w*\s*[,;)]/i,"Use the % operator to find the remainder."]]},
+{name:"Make a choice",badge:"🚦 Decision Maker",
+learn:`<p><b>if</b> runs code only when something is true. <b>else</b> runs when it is false. Like: if it rains, take an umbrella.</p><pre>if (marks &gt;= 50) {
+    printf("Pass");
+} else {
+    printf("Fail");
+}</pre><p><b>switch</b> picks one case from many. <b>break</b> stops that case.</p>`,
+quiz:[["When does else run?",["When if is false","Always","When if is true","Never"],"else is the other path."],["Which picks from many cases?",["switch","for","return","const"],"switch has many cases."],["What stops a case?",["break","stop","end","exit case"],"break leaves the switch."],["Is 0 true or false in C?",["False","True","Error","Both"],"0 means false."],["An if inside an if is called?",["Nested if","Double loop","switch","else only"],"It is a nested if."]],
+task:"Set <b>int num = 7</b>. Use if-else to print <b>Odd</b> or <b>Even</b>.",out:"Odd",checks:[[/if\s*\(/,"Use an if statement."],[/else/,"Add an else part."]]},
+{name:"Again and again",badge:"🔁 Loop Hero",
+learn:`<p>A <b>loop</b> repeats work, like running laps.</p><pre>for (int i = 1; i &lt;= 3; i++) {
+    printf("%d", i);
+}</pre><p>Start at 1, continue while i is 3 or less, add 1 each time. Output: 123</p><p><b>while</b> checks first. <b>do-while</b> runs once, then checks.</p>`,
+quiz:[["What does a loop do?",["Repeats code","Stores text","Adds a header","Ends main"],"It repeats."],["Which runs at least once?",["do-while","while","for","if"],"It checks after running."],["What does i++ do?",["Adds 1","Removes 1","Doubles i","Prints i"],"i goes up by one."],["What leaves a loop early?",["break","continue","skip","goto main"],"break exits the loop."],["How many times: i=0; i<5; i++?",["5","4","6","0"],"i is 0 to 4."]],
+task:"Use a loop to print <b>12345</b>.",out:"12345",checks:[[/(for|while)\s*\(/,"Use a for or while loop."]]},
+{name:"Rows of boxes",badge:"🗃️ Array Ace",
+learn:`<p>An <b>array</b> keeps many values of the same type under one name, like a row of lockers.</p><pre>int m[3] = {10, 20, 30};
+printf("%d", m[0]);</pre><p><b>Line 1:</b> makes 3 boxes.<br><b>Line 2:</b> prints the first one. Counting starts at <b>0</b>.</p><p>A 2D array is like a table: <b>int t[2][3];</b> has 2 rows and 3 columns.</p>`,
+quiz:[["First index of an array?",["0","1","-1","2"],"Counting starts at 0."],["How many values in int a[5]?",["5","4","6","1"],"Five boxes, 0 to 4."],["Last index of int a[5]?",["4","5","3","0"],"It is size minus 1."],["Array values must be?",["Same type","Any type","Only char","Only float"],"One array, one type."],["int t[2][3] holds how many?",["6","5","3","2"],"2 rows times 3 columns."]],
+task:"Make an array with <b>10, 20, 30</b>. Print the sum using the array.",out:"60",checks:[[/\w+\s*\[\s*3?\s*\]\s*=\s*\{/,"Make an array like int a[3] = {10, 20, 30};"]]},
+{name:"Word play",badge:"🔤 String Star",
+learn:`<p>A <b>string</b> is a row of letters. It is a char array that ends with a hidden <b>'\\0'</b>.</p><pre>char s[] = "Code";
+printf("%s", s);</pre><p><b>%s</b> prints a string. In <b>string.h</b>: strlen() gives length, strcpy() copies, strcat() joins, strcmp() compares.</p>`,
+quiz:[["What ends a string?",["'\\0'","';'","'.'","'\\n'"],"The null character ends it."],["Format for a string?",["%s","%c","%d","%f"],"%s prints a whole string."],["Which gives the length?",["strlen","strcpy","strcat","strcmp"],"strlen counts letters."],["Which joins two strings?",["strcat","strcmp","strlen","strcpy"],"cat means join."],["Boxes needed for \"Code\"?",["5","4","3","6"],"4 letters and the ending mark."]],
+task:"Store <b>Code</b> in a char array and print it using <b>%s</b>.",out:"Code",checks:[[/char\s+\w+\s*\[/,"Make a char array."],[/%s/,"Print it with %s."]]},
+{name:"Mini machines",badge:"⚙️ Function Pro",
+learn:`<p>A <b>function</b> is a small machine: give input, get a result. Write once, use many times.</p><pre>int add(int a, int b) {
+    return a + b;
+}</pre><p>Call it like <b>add(2, 3)</b>. It gives 5.</p><p><b>Recursion</b> means a function calls itself. It needs a stop condition.</p>`,
+quiz:[["What sends a result back?",["return","break","printf","void"],"return gives the value back."],["Function that returns nothing?",["void","int","char","null"],"void means no value."],["What is recursion?",["Function calling itself","A loop header","A data type","An error"],"It calls itself."],["Recursion must have?",["A stop condition","A pointer","An array","Two mains"],"Or it never stops."],["Values passed to a function are?",["Arguments","Keywords","Headers","Labels"],"They are arguments."]],
+task:"Write a function <b>square</b> and print square of 6.",out:"36",checks:[[/int\s+square\s*\(/,"Write int square(int n)."],[/return[^;]*\*/,"Return n * n."]]},
+{name:"Address hunter",badge:"🎯 Pointer Master",
+learn:`<p>A <b>pointer</b> stores the <b>address</b> of a variable, like a note with a house address.</p><pre>int x = 5;
+int *p = &amp;x;
+printf("%d", *p);</pre><p><b>&amp;x</b> is the address of x.<br><b>*p</b> is the value at that address: 5.</p>`,
+quiz:[["What does a pointer store?",["An address","A loop","A header","A keyword"],"It stores an address."],["Which gives an address?",["&","*","%","#"],"& is address of."],["What does *p give?",["Value at the address","The address","Size of p","Name of x"],"It follows the address."],["Declare an int pointer?",["int *p;","int p&;","pointer p;","int p*;"],"Put * before the name."],["Pointer to nothing is?",["NULL","VOID","EMPTY","ONE"],"NULL points nowhere."]],
+task:"Set <b>int x = 5</b>. Change it to <b>9</b> through a pointer and print x.",out:"9",checks:[[/int\s*\*\s*\w+/,"Make a pointer like int *p = &x;"],[/\*\s*\w+\s*=\s*9/,"Change the value with *p = 9;"]]},
+{name:"Group it up",badge:"🧱 Struct Builder",
+learn:`<p>A <b>structure</b> groups different data, like a student ID card with roll number and marks.</p><pre>struct student {
+    int roll;
+    float mark;
+};
+struct student s = {1, 90.5};
+printf("%d", s.roll);</pre><p>Use a dot to reach a member.</p><p>A <b>union</b> shares one memory for all members. An <b>enum</b> gives names to numbers: enum day {MON, TUE}; MON is 0.</p>`,
+quiz:[["A structure can hold?",["Different types","Only int","Only char","Nothing"],"It groups different types."],["Which reaches a member?",[".",",",":","#"],"s.roll uses a dot."],["Union members share?",["The same memory","Nothing","Two files","A loop"],"One shared space."],["First enum value by default?",["0","1","-1","10"],"It starts at 0."],["Keyword for a structure?",["struct","class","group","record"],"C uses struct."]],
+task:"What is the output?<pre>struct p { int a; int b; };\nstruct p x = {4, 6};\nprintf(\"%d\", x.a + x.b);</pre>",ans:"10"},
+{name:"Memory on demand",badge:"🧠 Memory Keeper",
+learn:`<p><b>Dynamic memory</b> is asked for while the program runs, like booking extra chairs. Header: stdlib.h.</p><pre>int *p = malloc(3 * sizeof(int));
+p[0] = 5;
+free(p);</pre><p><b>malloc</b> gets memory, <b>calloc</b> gets memory filled with zero, <b>realloc</b> resizes, <b>free</b> gives it back.</p>`,
+quiz:[["Which releases memory?",["free","malloc","calloc","delete"],"free gives it back."],["Which fills memory with zero?",["calloc","malloc","free","sizeof"],"calloc clears it."],["Which changes the size?",["realloc","resize","malloc","free"],"realloc resizes."],["malloc returns what on failure?",["NULL","0.5","-1 int","A string"],"Always check for NULL."],["Header for malloc?",["stdlib.h","string.h","math.h","ctype.h"],"It is in stdlib.h."]],
+task:"What is the output?<pre>int *p = malloc(3 * sizeof(int));\nfor (int i = 0; i &lt; 3; i++) p[i] = i * 2;\nprintf(\"%d\", p[2]);</pre>",ans:"4"},
+{name:"Save to file",badge:"💾 File Keeper",
+learn:`<p>A <b>file</b> keeps data even after the program ends, like a notebook.</p><pre>FILE *f = fopen("a.txt", "w");
+fprintf(f, "Hello");
+fclose(f);</pre><p>Modes: <b>r</b> read, <b>w</b> write (erases old data), <b>a</b> add at the end.</p>`,
+quiz:[["Which opens a file?",["fopen","open file","fclose","fread only"],"fopen opens it."],["Which mode reads?",["r","w","a","x"],"r means read."],["Which closes a file?",["fclose","free","exit","close()"],"Use fclose."],["w mode on an old file?",["Erases the data","Adds at end","Only reads","Does nothing"],"Old data is lost."],["Which writes text to a file?",["fprintf","printf","scanf","fscanf"],"fprintf writes to a file."]],
+task:"Fill the blank with one letter to <b>add at the end</b>:<pre>fopen(\"a.txt\", \"___\");</pre>",ans:"a"},
+{name:"Secret powers",badge:"👑 C Champion",
+learn:`<p>The <b>preprocessor</b> works before compiling. Its lines start with <b>#</b>.</p><pre>#define PI 3.14
+#define SQ(x) ((x)*(x))</pre><p><b>#include</b> adds a header. <b>#define</b> makes a short name or macro. <b>#ifdef</b> includes code only if a name is defined.</p>`,
+quiz:[["Preprocessor lines start with?",["#","$","@","%"],"They start with #."],["When does it run?",["Before compiling","After the program ends","Inside a loop","Never"],"It runs first."],["Which makes a macro?",["#define","#include","const","typedef"],"#define does it."],["Which checks if a name exists?",["#ifdef","#include","#pragma once","#error"],"#ifdef checks it."],["Does #define end with ;?",["No","Yes","Only in main","Only for text"],"No semicolon is needed."]],
+task:"What is the output?<pre>#define SQ(x) ((x)*(x))\nprintf(\"%d\", SQ(2 + 1));</pre>",ans:"9"}
+];
+function predict(i){
+ const l=L[i];
+ show(bot("Think like the computer.")+`<div class="card"><div>${l.task}</div><input id="an" aria-label="Your answer" autocomplete="off" autocapitalize="off"><div id="act"></div></div>`);
+ const act=document.getElementById("act");
+ btn("Check answer",()=>{
+  if(document.getElementById("an").value.trim()!==l.ans){say("Not yet. Read the code line by line.");return}
+  win(i,2);party();show(bot(`Level complete! 🎉 You won the badge ${l.badge}.`));btn("Back to levels",home,app,"go");
+ },act,"go");
+ btn("Back",()=>level(i),act);
+}
+function party(){for(let k=0;k<30;k++){const c=document.createElement("span");c.className="conf";c.textContent=["🎉","⭐","🎈","✨"][k%4];c.style.left=Math.random()*95+"%";c.style.animationDelay=Math.random()+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3500)}}
+const F=[["Who made C?","Dennis Ritchie","James Gosling","Bill Gates"],["Which type holds 2.5?","float","int","char"],["Which reads input?","scanf","printf","return"],["What is 9 % 4?","1","2","0"],["Which loop runs at least once?","do-while","for","while"],["First array index?","0","1","-1"],["Which gives string length?","strlen","strcat","strcpy"],["A function calling itself is?","Recursion","Looping","Casting"],["Which gives an address?","&","%","#"],["Which groups different types?","struct","array","switch"],["Which releases memory?","free","malloc","clear"],["Which makes a macro?","#define","#include","const"]];
+function finalTest(){
+ let q=0,score=0;
+ const ask=()=>{const [text,...opts]=F[q];
+  show(bot("Final test! You need 8 out of 12.")+`<div class="card"><h2 id="qt"></h2><div id="list"></div></div>`);
+  document.getElementById("qt").textContent=`${q+1}/12. ${text}`;
+  [...opts].sort(()=>Math.random()-.5).forEach(o=>btn(o,()=>{if(o===opts[0])score++;++q<12?ask():end()},document.getElementById("list"),"opt"))};
+ const end=()=>{
+  if(score<8){show(bot(`You got ${score}/12. Revise and try again.`));btn("Try again",finalTest,app,"go");btn("Back to levels",home,app);return}
+  party();show(bot(`You passed with ${score}/12! 🏆`)+`<div class="card"><p>Type your name for the certificate</p><input id="nm" aria-label="Your name"></div><div class="card cert"><h2>🏆 Certificate of Achievement</h2><h1 id="who">Your name</h1><p>has completed all 14 levels of C programming in codenexa.</p><p>Score: ${score}/12</p></div>`);
+  document.getElementById("nm").oninput=e=>document.getElementById("who").textContent=e.target.value||"Your name";
+  btn("Back to levels",home,app,"go")};
+ ask();
+}
+const blank=()=>({xp:0,done:L.map(()=>[0,0,0])});
+let S=blank();
+try{const s=JSON.parse(localStorage.getItem("codenexa"));if(s&&s.done){S.xp=s.xp;s.done.forEach((d,i)=>S.done[i]=d)}}catch(e){}
+const app=document.getElementById("app");
+const save=()=>{try{localStorage.setItem("codenexa",JSON.stringify(S))}catch(e){}};
+const full=i=>S.done[i].every(x=>x);
+const bot=t=>`<div class="bot"><div class="face">🤖</div><div class="say" id="say" aria-live="polite">${t}</div></div>`;
+const say=t=>document.getElementById("say").innerHTML=t;
+const head=()=>{const n=S.done.flat().filter(x=>x).length;return `<div class="top"><h1>codenexa</h1><span>⭐ ${S.xp} XP</span></div><div class="bar"><i style="width:${n/(L.length*3)*100}%"></i></div>`};
+function win(i,t){if(!S.done[i][t]){S.done[i][t]=1;S.xp+=[10,30,50][t];save()}}
+function btn(text,fn,parent,cls){const b=document.createElement("button");b.textContent=text;b.className=cls||"";b.onclick=fn;parent.appendChild(b);return b}
+function show(html){app.innerHTML=head()+html;window.scrollTo(0,0)}
+function home(){
+ show(bot(L.every((l,i)=>full(i))?"Amazing! You finished all the levels. 🎉":"Hi! I am Nexa. Pick a level and let’s play.")+'<div id="list"></div>');
+ L.forEach((l,i)=>{const c=document.createElement("div");c.className="card";const open=i==0||full(i-1);
+  c.innerHTML=`<h2>Level ${i+1}: ${l.name}</h2><p>${full(i)?"Badge won: "+l.badge:open?S.done[i].filter(x=>x).length+" of 3 tasks done":"🔒 Finish Level "+i+" first"}</p>`;
+  btn(full(i)?"Play again":"Play",()=>level(i),c,"go").disabled=!open;document.getElementById("list").appendChild(c)});
+ btn("🏆 Final test",finalTest,app,"go").disabled=!L.every((x,i)=>full(i));
+ btn("🧪 Practice Lab",lab,app,"go");
+ btn("Reset my progress",e=>{const b=e.target;if(b.dataset.sure){S=blank();save();home()}else{b.dataset.sure=1;b.textContent="Tap again to reset"}},app);
+}
+function level(i){
+ show(bot("Finish the three tasks in order.")+`<h2>Level ${i+1}: ${L[i].name}</h2><div id="list"></div>`);
+ const list=document.getElementById("list");
+ ["📖 Learn","❓ Quiz","💻 Coding challenge"].forEach((n,t)=>{const b=btn(n+(S.done[i][t]?" ✅":""),()=>[learn,quiz,code][t](i),list,"opt");b.disabled=t>0&&!S.done[i][t-1]});
+ btn("Back to levels",home,app);
+}
+function learn(i){
+ show(bot("Read slowly. Then try the quiz.")+`<div class="card">${L[i].learn}</div>`);
+ btn("I understood",()=>{win(i,0);level(i)},app,"go");
+}
+function quiz(i){
+ let q=0,score=0;
+ const ask=()=>{const [text,opts,why]=L[i].quiz[q];const right=opts[0];
+  show(bot("Choose one answer.")+`<div class="card"><h2 id="qt"></h2><div id="list"></div></div><div id="next"></div>`);
+  document.getElementById("qt").textContent=`${q+1}/5. ${text}`;
+  const list=document.getElementById("list");
+  [...opts].sort(()=>Math.random()-.5).forEach(o=>btn(o,e=>{
+   const good=o===right;if(good)score++;
+   [...list.children].forEach(b=>{b.disabled=true;if(b.textContent===right)b.classList.add("right")});
+   if(!good)e.target.classList.add("wrong");
+   say((good?"Correct! 🎉 ":"Good try! ")+why);
+   btn("Next",()=>{++q<5?ask():end()},document.getElementById("next"),"go");
+  },list,"opt"))};
+ const end=()=>{const pass=score>=3;if(pass)win(i,1);
+  show(bot(pass?"You passed! 🎉":"Almost there. You need 3 correct.")+`<div class="card"><h2>Score: ${score}/5</h2></div>`);
+  btn(pass?"Continue":"Try again",()=>pass?level(i):quiz(i),app,"go")};
+ ask();
+}
+function code(i){
+ const l=L[i];
+ if(l.ans)return predict(i);
+ show(bot("Type your code. I will check the important lines.")+`<div class="card"><p>${l.task}</p><p>Expected output:<br><b style="white-space:pre">${l.out}</b></p><textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your C code"></textarea><div id="act"></div><pre id="res">Output appears here</pre></div>`);
+ const act=document.getElementById("act");
+ btn("Run and check",()=>{
+  const src=document.getElementById("ed").value.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm,"").replace(/[“”]/g,'"');
+  const r=runC(src,"");
+  document.getElementById("res").textContent=r.err?r.out+"\nError: "+r.err:r.out||"(no output)";
+  const miss=l.checks.find(c=>!c[0].test(src));
+  if(r.err||r.out.trim()!==l.out||miss){say("Hint: "+(miss?miss[1].replace(/</g,"&lt;"):r.err?"Read the error below and fix that line.":"Your output does not match yet."));return}
+  win(i,2);party();show(bot(`Level complete! 🎉 You won the badge ${l.badge}.`));
+  btn("Back to levels",home,app,"go");
+ },act,"go");
+ btn("Back",()=>level(i),act);
+}
+function lab(){
+ show(bot("Write any simple C program and run it.")+`<div class="card"><textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your C code"></textarea><p>Input for scanf</p><textarea id="in" style="min-height:60px" aria-label="Program input"></textarea><div id="act"></div><pre id="res">Output appears here</pre></div>`);
+ const act=document.getElementById("act"),$=id=>document.getElementById(id);
+ btn("Run",()=>{const r=runC($("ed").value.replace(/[“”]/g,'"'),$("in").value);$("res").textContent=r.err?r.out+"\nError: "+r.err:r.out||"(no output)"},act,"go");
+ btn("Clear",lab,act);
+ btn("Back to levels",home,act);
+}
+home();
+</script>
+</body>
+</html>
